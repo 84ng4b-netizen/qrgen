@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Smooth fade in */
+        #qrcode img {
+            animation: fadeIn 0.5s ease-in-out;
+            margin: 0 auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            max-width: 100%;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .theme-btn {
+            transition: transform 0.2s, ring 0.2s;
+        }
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+        .theme-btn.active {
+            ring: 2px solid #2563eb; /* Blue ring */
+            ring-offset: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden my-8">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 p-6 text-center">
+            <h1 class="text-2xl font-bold text-white mb-1">QR Studio</h1>
+            <p class="text-blue-100 text-sm">Create custom branded QR codes</p>
+        </div>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- THEMES SECTION -->
+            <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">Select Theme</label>
+                <div class="flex space-x-4 justify-center bg-gray-50 p-3 rounded-lg border border-gray-200">
+                    <!-- Classic -->
+                    <button onclick="applyTheme('#000000', '#ffffff', this)" class="theme-btn active w-8 h-8 rounded-full border border-gray-300 shadow-sm" style="background: linear-gradient(135deg, #000 50%, #fff 50%);" title="Classic"></button>
+                    <!-- Ocean -->
+                    <button onclick="applyTheme('#1e3a8a', '#eff6ff', this)" class="theme-btn w-8 h-8 rounded-full border border-gray-300 shadow-sm" style="background: linear-gradient(135deg, #1e3a8a 50%, #eff6ff 50%);" title="Ocean"></button>
+                    <!-- Forest -->
+                    <button onclick="applyTheme('#14532d', '#f0fdf4', this)" class="theme-btn w-8 h-8 rounded-full border border-gray-300 shadow-sm" style="background: linear-gradient(135deg, #14532d 50%, #f0fdf4 50%);" title="Forest"></button>
+                    <!-- Berry -->
+                    <button onclick="applyTheme('#881337', '#fff1f2', this)" class="theme-btn w-8 h-8 rounded-full border border-gray-300 shadow-sm" style="background: linear-gradient(135deg, #881337 50%, #fff1f2 50%);" title="Berry"></button>
+                    <!-- Night (Inverted friendly) -->
+                    <button onclick="applyTheme('#ffffff', '#1f2937', this)" class="theme-btn w-8 h-8 rounded-full border border-gray-300 shadow-sm" style="background: linear-gradient(135deg, #fff 50%, #1f2937 50%);" title="Night"></button>
+                </div>
+            </div>
+
+            <!-- INPUTS -->
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <label for="qr-text" class="block text-sm font-medium text-gray-700">Content (URL or Text)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-link text-gray-400"></i>
+                        </div>
+                        <input type="text" id="qr-text" 
+                            class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                            placeholder="https://example.com"
+                            autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Header Text -->
+                    <div class="space-y-2">
+                        <label for="header-text" class="block text-sm font-medium text-gray-700">Header Text <span class="text-xs text-gray-400 font-normal">(Optional)</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-heading text-gray-400"></i>
+                            </div>
+                            <input type="text" id="header-text"
+                                class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                placeholder="e.g. MENU"
+                                maxlength="15"
+                                autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <!-- Center Label -->
+                    <div class="space-y-2">
+                        <label for="center-text" class="block text-sm font-medium text-gray-700">Center Label <span class="text-xs text-gray-400 font-normal">(Max 4)</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-font text-gray-400"></i>
+                            </div>
+                            <input type="text" id="center-text" maxlength="4"
+                                class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                placeholder="e.g. SCAN"
+                                autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Colors (Hidden logic mostly, exposed for manual tweak) -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">QR Color</label>
+                    <div class="flex items-center space-x-2 border border-gray-300 rounded-lg p-2 bg-gray-50">
+                        <input type="color" id="color-dark" value="#000000" class="h-8 w-8 rounded cursor-pointer border-0 bg-transparent p-0">
+                        <span class="text-xs text-gray-500 font-mono" id="color-dark-val">#000000</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Background</label>
+                    <div class="flex items-center space-x-2 border border-gray-300 rounded-lg p-2 bg-gray-50">
+                        <input type="color" id="color-light" value="#ffffff" class="h-8 w-8 rounded cursor-pointer border-0 bg-transparent p-0">
+                        <span class="text-xs text-gray-500 font-mono" id="color-light-val">#ffffff</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <button onclick="generateQR()" 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg active:transform active:scale-95 flex items-center justify-center space-x-2">
+                <i class="fas fa-magic"></i>
+                <span>Generate QR Code</span>
+            </button>
+
+            <!-- Result Area -->
+            <div id="result-container" class="hidden flex-col items-center space-y-4 pt-6 border-t border-gray-100">
+                <!-- Wrapper for the image -->
+                <div class="p-4 bg-white rounded-xl border border-gray-200 shadow-inner flex justify-center w-full">
+                    <div id="qrcode"></div>
+                </div>
+                
+                <div class="flex space-x-3 w-full">
+                    <button onclick="downloadQR()" class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors text-sm flex items-center justify-center space-x-2">
+                        <i class="fas fa-download"></i>
+                        <span>Download PNG</span>
+                    </button>
+                    <button onclick="shareQR()" class="flex-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors text-sm flex items-center justify-center space-x-2">
+                        <i class="fas fa-share-alt"></i>
+                        <span>Share</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Hidden div for initial library generation -->
+    <div id="hidden-qr" class="hidden"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none z-50 text-sm">
+        Notification
+    </div>
+
+    <script>
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update color value displays
+            document.getElementById('color-dark').addEventListener('input', (e) => {
+                document.getElementById('color-dark-val').textContent = e.target.value;
+                resetThemeButtons();
+            });
+            document.getElementById('color-light').addEventListener('input', (e) => {
+                document.getElementById('color-light-val').textContent = e.target.value;
+                resetThemeButtons();
+            });
+
+            // Enter key support
+            ['qr-text', 'header-text', 'center-text'].forEach(id => {
+                document.getElementById(id).addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') generateQR();
+                });
+            });
+        });
+
+        function resetThemeButtons() {
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+        }
+
+        function applyTheme(dark, light, btn) {
+            document.getElementById('color-dark').value = dark;
+            document.getElementById('color-dark-val').textContent = dark;
+            document.getElementById('color-light').value = light;
+            document.getElementById('color-light-val').textContent = light;
+            
+            // UI Feedback
+            resetThemeButtons();
+            btn.classList.add('active');
+            
+            // Auto generate if result is already showing
+            if(document.getElementById('result-container').classList.contains('flex')) {
+                generateQR();
+            }
+        }
+
+        function generateQR() {
+            const text = document.getElementById('qr-text').value;
+            const headerText = document.getElementById('header-text').value.trim();
+            const centerText = document.getElementById('center-text').value.trim();
+            
+            const colorDark = document.getElementById('color-dark').value;
+            const colorLight = document.getElementById('color-light').value;
+            
+            // Output containers
+            const visibleContainer = document.getElementById('qrcode');
+            const hiddenContainer = document.getElementById('hidden-qr');
+            const resultContainer = document.getElementById('result-container');
+
+            if (!text) {
+                showToast('Please enter text or a URL');
+                document.getElementById('qr-text').focus();
+                return;
+            }
+
+            // Cleanup
+            visibleContainer.innerHTML = '';
+            hiddenContainer.innerHTML = '';
+            
+            // Show result area
+            resultContainer.classList.remove('hidden');
+            resultContainer.classList.add('flex');
+
+            // 1. Generate Base QR Canvas (into hidden div)
+            // We use a fixed size for the generator logic, the output image will be sized appropriately
+            const qrSize = 256; 
+            
+            new QRCode(hiddenContainer, {
+                text: text,
+                width: qrSize,
+                height: qrSize,
+                colorDark : colorDark,
+                colorLight : colorLight,
+                correctLevel : QRCode.CorrectLevel.H
+            });
+
+            // 2. Wait for library to render canvas, then process enhancements
+            setTimeout(() => {
+                const baseCanvas = hiddenContainer.querySelector('canvas');
+                if (!baseCanvas) return;
+
+                // Create the Final Canvas
+                const finalCanvas = document.createElement('canvas');
+                const ctx = finalCanvas.getContext('2d');
+                
+                // Calculate dimensions
+                const headerHeight = headerText ? 60 : 0;
+                const padding = 20; // Padding around the whole image
+                
+                finalCanvas.width = qrSize + (padding * 2);
+                finalCanvas.height = qrSize + (padding * 2) + headerHeight;
+
+                // Fill Background
+                ctx.fillStyle = colorLight;
+                ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+
+                // Draw Header if exists
+                if (headerText) {
+                    ctx.fillStyle = colorDark;
+                    ctx.font = 'bold 24px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    // Center horizontally, position in the header area
+                    ctx.fillText(headerText.toUpperCase(), finalCanvas.width / 2, padding + (headerHeight / 2) - 5);
+                }
+
+                // Draw QR Code
+                // Positioned after padding and header
+                ctx.drawImage(baseCanvas, padding, padding + headerHeight);
+
+                // Draw Center Label if exists
+                if (centerText) {
+                    const fontSize = 24;
+                    ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+                    const textMetrics = ctx.measureText(centerText);
+                    const boxPadding = 8;
+                    const boxWidth = textMetrics.width + (boxPadding * 2);
+                    const boxHeight = fontSize + boxPadding;
+
+                    const centerX = finalCanvas.width / 2;
+                    const centerY = padding + headerHeight + (qrSize / 2);
+
+                    // Draw Box (Background color fill, Dark color border)
+                    ctx.fillStyle = colorLight;
+                    ctx.strokeStyle = colorDark;
+                    ctx.lineWidth = 3;
+                    
+                    const boxX = centerX - (boxWidth / 2);
+                    const boxY = centerY - (boxHeight / 2);
+                    
+                    ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
+                    ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
+
+                    // Draw Text
+                    ctx.fillStyle = colorDark;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(centerText, centerX, centerY);
+                }
+
+                // 3. Output to DOM as Image
+                const finalImage = new Image();
+                finalImage.src = finalCanvas.toDataURL("image/png");
+                visibleContainer.appendChild(finalImage);
+
+            }, 50);
+        }
+
+        function downloadQR() {
+            const qrImage = document.querySelector('#qrcode img');
+            if (!qrImage) return;
+
+            const link = document.createElement('a');
+            link.download = `qrcode-${Date.now()}.png`;
+            link.href = qrImage.src;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('QR Code downloaded!');
+        }
+
+        async function shareQR() {
+            const qrImage = document.querySelector('#qrcode img');
+            if (!qrImage) return;
+
+            try {
+                const response = await fetch(qrImage.src);
+                const blob = await response.blob();
+                const file = new File([blob], "qrcode.png", { type: "image/png" });
+
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'My Custom QR',
+                        text: 'Scan this code!',
+                        files: [file]
+                    });
+                    showToast('Shared successfully!');
+                } else {
+                    await navigator.clipboard.writeText(document.getElementById('qr-text').value);
+                    showToast('Link copied to clipboard');
+                }
+            } catch (err) {
+                console.error('Share failed:', err);
+                showToast('Could not share directly');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
